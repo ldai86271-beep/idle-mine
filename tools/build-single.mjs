@@ -4,7 +4,7 @@ import path from 'node:path';
 const root = path.resolve('.');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const css = fs.readFileSync(path.join(root, 'styles.css'), 'utf8');
-const names = ['balance.js', 'state.js', 'economy.js', 'simulation.js', 'save.js', 'analytics.js', 'audio.js', 'scene.js', 'ui.js', 'main.js'];
+const names = ['balance.js', 'state.js', 'economy.js', 'simulation.js', 'save.js', 'analytics.js', 'audio.js', 'native.js', 'scene.js', 'ui.js', 'main.js'];
 const scripts = names.map((name) => fs.readFileSync(path.join(root, 'src', name), 'utf8'));
 
 let out = html.replace(

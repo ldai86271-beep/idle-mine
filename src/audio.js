@@ -14,6 +14,8 @@
   let bgmTrack = null;
   let adPaused = false;
   let adWasPlaying = false;
+  let backgroundPaused = false;
+  let backgroundWasPlaying = false;
   let sceneId = 'iron';
 
   try {
@@ -125,7 +127,7 @@
   }
 
   function startBgm() {
-    if (!enabled || bgmMode === 'off' || adPaused) return;
+    if (!enabled || bgmMode === 'off' || adPaused || backgroundPaused) return;
     const id = bgmMode === 'main' ? 'main' : bgmMode;
     const track = TRACKS[id] || TRACKS.main;
     if (bgmTimer && bgmTrack === track) return;
@@ -179,7 +181,19 @@
       adPaused = false;
       if (adWasPlaying) {
         adWasPlaying = false;
-        if (enabled) startBgm();
+        if (enabled && !backgroundPaused) startBgm();
+      }
+    },
+    pauseForBackground() {
+      backgroundPaused = true;
+      backgroundWasPlaying = Boolean(bgmTimer);
+      stopBgm();
+    },
+    resumeFromBackground() {
+      backgroundPaused = false;
+      if (backgroundWasPlaying) {
+        backgroundWasPlaying = false;
+        if (enabled && !adPaused) startBgm();
       }
     },
     getBgmMode() { return bgmMode; },

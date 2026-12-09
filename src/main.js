@@ -469,7 +469,8 @@
   document.addEventListener('pointerdown', () => IM.Audio.unlock(), { once: true });
   document.addEventListener('keydown', () => IM.Audio.unlock(), { once: true });
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) IM.Audio.unlock();
+    if (document.hidden) IM.Audio.pauseForBackground();
+    else IM.Audio.resumeFromBackground();
   });
 
   if (offline && offline.seconds >= B.offline.minSeconds) {
