@@ -1,0 +1,12 @@
+{
+  "appId": "com.idlemine.pixel",
+  "appName": "放置小矿场",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#070b0e"
+  }
+}

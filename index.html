@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#070b0e" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 fill=%27%230b1318%27/%3E%3Crect x=%272%27 y=%274%27 width=%279%27 height=%272%27 fill=%27%23dce6ea%27/%3E%3C/svg%3E" />
+  <title>放置小矿场 · 像素原型</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="page">
+    <div class="phone" id="app">
+      <header class="topbar">
+        <div class="brand-mark" aria-hidden="true">
+          <span class="pick-head"></span><span class="pick-handle"></span>
+        </div>
+        <div class="title-block">
+          <h1>放置小矿场</h1>
+          <p>IDLE MINE <span>·</span> 像素原型</p>
+        </div>
+        <div class="top-actions">
+          <button class="rank-chip" id="btnLeaderboard" type="button" hidden>排行榜</button>
+          <button class="chip" id="btnHelp" type="button">玩法</button>
+          <button class="chip" id="btnReset" type="button">清档</button>
+        </div>
+      </header>
+
+      <section class="wallet" aria-label="金币与产能">
+        <div class="wallet-main">
+          <div class="label">可用金币</div>
+          <div class="coin-row">
+            <span class="coin" aria-hidden="true"></span>
+            <span class="coin-value" id="coins">60</span>
+            <span class="wallet-rate"><b id="income">1.1</b><em>金币/秒</em></span>
+          </div>
+        </div>
+        <div class="wallet-side">
+          <div class="depth" id="depthLabel">开采至第 1 层</div>
+          <div class="wallet-sub" id="walletSub">累计收入 0 金币 · 矿价 1.00</div>
+          <div class="wallet-bottleneck"><i id="bottleneckDot"></i><span>瓶颈</span><b id="bottleneck">运输</b></div>
+        </div>
+      </section>
+
+      <div class="boostline">
+        <span class="boost-state" id="boostLabel">生产 ×1</span>
+        <span class="sep">·</span>
+        <span class="muted boost-copy">广告可开启三倍速</span>
+        <button class="mini-ad" id="miniAd" type="button">看广告 ×3</button>
+        <span class="boost-timer" id="boostTimer"></span>
+      </div>
+
+      <div class="item-ads" id="itemAds">
+        <button class="item-ad" id="drillAdTop" type="button">钻机 0/3</button>
+        <button class="item-ad" id="pickaxeAdTop" type="button">黄金镐 0/2</button>
+      </div>
+
+      <section class="scene-card" aria-label="矿场">
+        <canvas id="scene" width="320" height="160"></canvas>
+        <div class="scene-tag" id="sceneTag">第 1 层 · 120m</div>
+        <div class="scene-hint" id="sceneHint">运输是瓶颈</div>
+        <button class="scene-contract" id="contractChip" type="button" aria-label="查看每日合同">合同 0/3 · 查看</button>
+        <div class="scene-scan" aria-hidden="true"></div>
+      </section>
+
+      <div class="resource-strip" aria-label="库存">
+        <span>地下仓 <b id="stockU">1</b><em id="capU">/36</em></span>
+        <span>地面仓 <b id="stockS">0</b><em id="capS">/34</em></span>
+      </div>
+
+      <section class="upgrades" id="upgrades" aria-label="设备升级"></section>
+
+      <section class="layer-block">
+        <div class="layer-dots" id="layerDots" aria-label="已开拓矿层"></div>
+        <div class="vein-badge" id="veinBadge">
+          <span class="vein-name" id="veinName">富矿层</span>
+          <span class="vein-desc" id="veinDesc">矿价 ×1.5，采矿 ×0.7</span>
+        </div>
+        <button class="layer-btn" id="layerBtn" type="button">
+          <i class="layer-fill" id="layerFill" aria-hidden="true"></i>
+          <span id="layerBtnText">开拓第 2 层 · 300 金币</span>
+        </button>
+        <p class="hint" id="layerHint">深层矿价更高 · 升级设备可提高收益</p>
+      </section>
+
+      <section class="prestige-card" id="prestigeCard" hidden>
+        <div class="prestige-head">
+          <span>转生 <em>· 新矿区</em></span>
+          <span class="prestige-tag" id="prestigeTag">第 4 层解锁</span>
+        </div>
+        <p class="prestige-copy" id="prestigeText">开拓到第 4 层后，可以带着天赋点进入下一座矿区。</p>
+        <div class="prestige-actions">
+          <button class="prestige-btn" id="prestigeBtn" type="button">转生</button>
+          <button class="talent-btn" id="talentBtn" type="button">天赋树</button>
+        </div>
+      </section>
+
+      <section class="auto-card" id="autoSellerCard" hidden>
+        <div class="ad-head">
+          <span>自动售矿机 <em>· 第一次转生</em></span>
+          <span class="ad-tag" id="autoSellerTag">80% 矿价</span>
+        </div>
+        <p class="auto-copy">地面仓矿石走第二通道，按 80% 矿价自动出售；运输仍然优先。</p>
+        <button class="auto-btn" id="autoSellerBtn" type="button">已开启 · 点击关闭</button>
+      </section>
+
+      <section class="auto-card cart-card" id="cartCard" hidden>
+        <div class="ad-head">
+          <span>矿车编组 <em>· 第二次转生</em></span>
+          <span class="ad-tag">运输 ×1.5</span>
+        </div>
+        <p class="auto-copy">两辆矿车永久编组，运输速率 ×1.5；不需要升级，也不会重置。</p>
+      </section>
+
+      <section class="auto-card elevator-card" id="elevatorCard" hidden>
+        <div class="ad-head">
+          <span>双层电梯 <em>· 第三次转生解锁</em></span>
+          <span class="ad-tag">电梯 ×1.5</span>
+        </div>
+        <p class="auto-copy">上下两层轿厢同时运行，电梯速率 ×1.5；永久生效，不需要升级。</p>
+      </section>
+
+      <section class="drill-card" id="drillCard">
+        <div class="ad-head">
+          <span>钻机 <em>· 全产线</em></span>
+          <span class="ad-tag" id="drillProgress">0 / 3</span>
+        </div>
+        <p class="fine" id="drillDesc">满级 Lv.10，全产线 +100%；看 3 次广告永久解锁。</p>
+      </section>
+
+      <section class="drill-card pickaxe-card" id="pickaxeCard">
+        <div class="ad-head">
+          <span>黄金镐 <em>· 全产线</em></span>
+          <span class="ad-tag" id="pickaxeProgress">0 / 2</span>
+        </div>
+        <p class="fine" id="pickaxeDesc">全产线 +15%；看 2 次广告永久解锁。</p>
+      </section>
+
+      <footer class="footer">
+        <span>原型 v0.7 · 数值仅用于测试</span>
+        <div class="footer-actions">
+          <button class="text-btn" id="btnSound" type="button">声音 开</button>
+          <button class="text-btn" id="btnDebug" type="button" hidden>调试</button>
+        </div>
+      </footer>
+
+      <div id="flow" hidden></div>
+      <button id="btnAchievements" type="button" hidden></button>
+      <select id="bgmSelect" hidden>
+        <option value="main">主矿场</option>
+        <option value="off">关</option>
+      </select>
+      <section id="contractsCard" hidden>
+        <span id="contractsCount">0 / 3</span>
+        <div id="contractsList"></div>
+        <span id="contractsBonus">全部完成 +1 天赋点</span>
+      </section>
+      <section id="adCard" hidden>
+        <span id="adDurationTag">5 分钟</span>
+        <button id="adBtn" type="button">看广告</button>
+      </section>
+    </div>
+  </div>
+
+  <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+  <div class="modal-root" id="modalRoot"></div>
+
+  <script src="src/balance.js"></script>
+  <script src="src/state.js"></script>
+  <script src="src/economy.js"></script>
+  <script src="src/simulation.js"></script>
+  <script src="src/save.js"></script>
+  <script src="src/analytics.js"></script>
+  <script src="src/audio.js"></script>
+  <script src="src/scene.js"></script>
+  <script src="src/ui.js"></script>
+  <script src="src/main.js"></script>
+</body>
+</html>

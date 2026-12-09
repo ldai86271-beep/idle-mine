@@ -1,0 +1,21 @@
+{
+  "name": "idle-mine-pixel",
+  "version": "0.7.0",
+  "private": true,
+  "description": "放置小矿场 · 像素原型",
+  "scripts": {
+    "web:build": "node tools/build-single.mjs",
+    "web:sync": "node tools/sync-www.mjs",
+    "cap:add:android": "cap add android",
+    "cap:sync": "npm run web:sync && cap sync android",
+    "android:open": "cap open android",
+    "android:debug": "npm run cap:sync && cd android && gradlew.bat assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/core": "^6.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.0"
+  }
+}
