@@ -52,6 +52,9 @@ jobs:
       - name: Sync Capacitor
         run: npx cap sync android
 
+      - name: Generate Android icons and splash
+        run: npx capacitor-assets generate --android
+
       - name: Dark system navigation bar
         run: |
           python3 - <<'PY'

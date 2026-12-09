@@ -7,7 +7,10 @@
 - `package.json`：Capacitor 6 + 脚本
 - `capacitor.config.json`：`com.idlemine.pixel` / `放置小矿场` / `www`
 - `tools/sync-www.mjs`：把单文件游戏同步到 `www/index.html`
+- `assets/`：应用图标、启动图源文件
 - `.github/workflows/android.yml`：GitHub Actions 云构建 debug APK
+- 原生适配：切后台暂停 BGM、锁定竖屏、深色状态栏/导航栏
+- 广告：5 秒测试广告，看完自动发奖
 
 ## 本地构建
 
