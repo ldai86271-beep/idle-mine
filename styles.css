@@ -1797,6 +1797,13 @@ h1, h2, h3, p { margin: 0; }
 
 /* fake ad */
 
+.ad-auto-note {
+  margin: 6px 0 10px;
+  color: var(--gold);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
 .ad-stage {
   position: relative;
   margin-top: 13px;

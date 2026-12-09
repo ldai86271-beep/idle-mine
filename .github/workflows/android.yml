@@ -52,6 +52,28 @@ jobs:
       - name: Sync Capacitor
         run: npx cap sync android
 
+      - name: Dark system navigation bar
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('android/app/src/main/res/values/styles.xml')
+          s = p.read_text()
+          marker = '<style name="AppTheme.NoActionBar"'
+          if marker not in s:
+              raise SystemExit('AppTheme.NoActionBar not found')
+          start = s.index(marker)
+          end = s.index('</style>', start)
+          if 'navigationBarColor' not in s[start:end]:
+              items = (
+                  '        <item name="android:navigationBarColor">#070b0e</item>\n'
+                  '        <item name="android:windowLightNavigationBar">false</item>\n'
+                  '        <item name="android:enforceNavigationBarContrast">false</item>\n'
+              )
+              s = s[:end] + items + s[end:]
+              p.write_text(s)
+          print(p.read_text())
+          PY
+
       - name: Build debug APK
         run: |
           cd android

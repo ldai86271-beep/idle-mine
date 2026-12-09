@@ -911,6 +911,7 @@
         '<div class="modal-kicker">' + (config.kicker || 'REWARDED VIDEO') + '</div>' +
         '<h2>' + config.title + '</h2>' +
         '<p>' + config.description + '</p>' +
+        '<p class="ad-auto-note">看完自动发奖，不需要再点领取；关闭不会丢奖励。</p>' +
         '<div class="ad-stage" data-label="' + (config.stageLabel || 'REWARDED AD') + '"><span class="ad-count">5s</span></div>' +
         '<div class="ad-progress"><i></i></div>' +
         '<div class="modal-actions">' +
@@ -920,11 +921,16 @@
           dismissible: true,
           onClose: () => {
             IM.Audio.resumeAfterAd();
+            if (finished && !claimed) {
+              claimed = true;
+              if (IM.Analytics) IM.Analytics.track('ad_complete', { title: config.title, auto: true });
+              config.onReward();
+            }
             if (!claimed && IM.Analytics) {
               IM.Analytics.track('ad_abort', { title: config.title, finished });
             }
             if (!claimed) {
-              this.toast(finished ? '奖励还没领取' : '完整观看才能领取奖励', 'is-bad');
+              this.toast(finished ? '奖励已自动发放' : '完整观看才能领取奖励', finished ? 'is-gold' : 'is-bad');
             }
           }
         }
@@ -934,12 +940,16 @@
       const progress = modal.querySelector('.ad-progress i');
       const claim = modal.querySelector('[data-claim]');
 
-      claim.addEventListener('click', () => {
-        if (claim.disabled) return;
+      const grantReward = () => {
+        if (claimed) return;
         claimed = true;
-        if (IM.Analytics) IM.Analytics.track('ad_complete', { title: config.title });
-        this.closeModal();
+        if (IM.Analytics) IM.Analytics.track('ad_complete', { title: config.title, auto: true });
         config.onReward();
+      };
+
+      claim.addEventListener('click', () => {
+        if (!claimed && finished) grantReward();
+        this.closeModal();
       });
 
       this.adTimer = window.setInterval(() => {
@@ -952,9 +962,10 @@
           window.clearInterval(this.adTimer);
           this.adTimer = null;
           finished = true;
-          count.textContent = '可领取';
+          grantReward();
+          count.textContent = '已发放';
           claim.disabled = false;
-          claim.textContent = config.rewardText;
+          claim.textContent = '关闭';
         }
       }, 100);
     }
