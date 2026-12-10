@@ -89,21 +89,18 @@ jobs:
           print(s)
           PY
 
-      - name: Generate release keystore
+      - name: Restore release keystore
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
         run: |
-          STORE_PASS=$(openssl rand -hex 16)
-          KEY_PASS="$STORE_PASS"
-          keytool -genkeypair -v \
-            -keystore release.keystore \
-            -alias idlemine \
-            -keyalg RSA -keysize 2048 -validity 10000 \
-            -storepass "$STORE_PASS" \
-            -keypass "$KEY_PASS" \
-            -dname "CN=Idle Mine, OU=Game, O=IdleMine, L=Shanghai, ST=Shanghai, C=CN"
-          printf 'storePassword=%s\nkeyPassword=%s\nalias=idlemine\n' \
-            "$STORE_PASS" "$KEY_PASS" > release-keystore-info.txt
-          echo "STORE_PASS=$STORE_PASS" >> "$GITHUB_ENV"
-          echo "KEY_PASS=$KEY_PASS" >> "$GITHUB_ENV"
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > release.keystore
+          echo "STORE_PASS=$ANDROID_KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+          echo "KEY_PASS=$ANDROID_KEY_PASSWORD" >> "$GITHUB_ENV"
+          echo "KEY_ALIAS=$ANDROID_KEY_ALIAS" >> "$GITHUB_ENV"
+          keytool -list -keystore release.keystore -storepass "$STORE_PASS" | tail -5
 
       - name: Build unsigned release
         run: |
@@ -117,19 +114,16 @@ jobs:
           echo "Using $BUILD_TOOLS"
           "$BUILD_TOOLS/apksigner" sign \
             --ks release.keystore \
-            --ks-key-alias idlemine \
+            --ks-key-alias "$KEY_ALIAS" \
             --ks-pass "pass:$STORE_PASS" \
             --key-pass "pass:$KEY_PASS" \
             --out idle-mine-release.apk \
             android/app/build/outputs/apk/release/app-release-unsigned.apk
           "$BUILD_TOOLS/apksigner" verify --verbose idle-mine-release.apk
 
-      - name: Upload release artifacts
+      - name: Upload release artifact
         uses: actions/upload-artifact@v4
         with:
           name: idle-mine-release
-          path: |
-            idle-mine-release.apk
-            release.keystore
-            release-keystore-info.txt
+          path: idle-mine-release.apk
           if-no-files-found: error
