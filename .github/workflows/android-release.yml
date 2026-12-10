@@ -1,0 +1,135 @@
+name: Android Release Build
+
+on:
+  workflow_dispatch:
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Check Android SDK
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          ls "$ANDROID_HOME/platforms" | tail -5
+
+      - name: Accept Android SDK licenses
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Sync web assets
+        run: npm run web:sync
+
+      - name: Add Android project if missing
+        run: |
+          if [ ! -d android ]; then
+            npx cap add android
+          fi
+
+      - name: Set release version
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('android/app/build.gradle')
+          s = p.read_text()
+          s = s.replace('versionCode 1', 'versionCode 5')
+          s = s.replace('versionName "1.0"', 'versionName "0.8.0"')
+          p.write_text(s)
+          for line in s.splitlines():
+              if 'versionCode' in line or 'versionName' in line:
+                  print(line.strip())
+          PY
+
+      - name: Sync Capacitor
+        run: npx cap sync android
+
+      - name: Generate Android icons and splash
+        run: npx capacitor-assets generate --android
+
+      - name: Dark system navigation bar
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('android/app/src/main/res/values/styles.xml')
+          s = p.read_text()
+          marker = '<style name="AppTheme.NoActionBar"'
+          if marker not in s:
+              raise SystemExit('AppTheme.NoActionBar not found')
+          start = s.index(marker)
+          end = s.index('</style>', start)
+          if 'navigationBarColor' not in s[start:end]:
+              items = (
+                  '        <item name="android:navigationBarColor">#070b0e</item>\n'
+                  '        <item name="android:windowLightNavigationBar">false</item>\n'
+                  '        <item name="android:enforceNavigationBarContrast">false</item>\n'
+              )
+              s = s[:end] + items + s[end:]
+              p.write_text(s)
+          print(s)
+          PY
+
+      - name: Generate release keystore
+        run: |
+          STORE_PASS=$(openssl rand -hex 16)
+          KEY_PASS="$STORE_PASS"
+          keytool -genkeypair -v \
+            -keystore release.keystore \
+            -alias idlemine \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass "$STORE_PASS" \
+            -keypass "$KEY_PASS" \
+            -dname "CN=Idle Mine, OU=Game, O=IdleMine, L=Shanghai, ST=Shanghai, C=CN"
+          printf 'storePassword=%s\nkeyPassword=%s\nalias=idlemine\n' \
+            "$STORE_PASS" "$KEY_PASS" > release-keystore-info.txt
+          echo "STORE_PASS=$STORE_PASS" >> "$GITHUB_ENV"
+          echo "KEY_PASS=$KEY_PASS" >> "$GITHUB_ENV"
+
+      - name: Build unsigned release
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
+
+      - name: Sign release APK
+        run: |
+          BUILD_TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          echo "Using $BUILD_TOOLS"
+          "$BUILD_TOOLS/apksigner" sign \
+            --ks release.keystore \
+            --ks-key-alias idlemine \
+            --ks-pass "pass:$STORE_PASS" \
+            --key-pass "pass:$KEY_PASS" \
+            --out idle-mine-release.apk \
+            android/app/build/outputs/apk/release/app-release-unsigned.apk
+          "$BUILD_TOOLS/apksigner" verify --verbose idle-mine-release.apk
+
+      - name: Upload release artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: idle-mine-release
+          path: |
+            idle-mine-release.apk
+            release.keystore
+            release-keystore-info.txt
+          if-no-files-found: error
