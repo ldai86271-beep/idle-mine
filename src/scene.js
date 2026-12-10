@@ -967,26 +967,26 @@
       }
 
       if (this.state.doubleElevator && this.state.doubleElevator.unlocked) {
-        // 双层电梯并排同步升降，不再一上一下错位。
-        const carY2 = carY;
-        this.line(70, cableTop, 70, carY2, this.theme.cable, 1);
-        this.line(69, cableTop, 69, carY2, '#4a5a63', 1);
-        this.rect(61, carY2 - 1, 16, 11, '#2a3540');
-        this.rect(62, carY2, 14, 9, '#8b98a2');
-        this.rect(62, carY2, 14, 1, '#c9d6dc');
-        this.rect(62, carY2 + 8, 14, 1, '#3d4b53');
-        this.rect(63, carY2 + 2, 1, 6, '#4a5a63');
-        this.rect(74, carY2 + 2, 1, 6, '#4a5a63');
-        this.rect(65, carY2 + 3, 8, 3, '#1f2a30');
-        this.rect(66, carY2 + 4, 6, 1, '#c9a24d');
-        this.rect(70, carY2 - 2, 2, 2, '#c9d6dc');
-        this.rect(62, carY2 + 7, 14, 1, '#c9a24d');
-        this.glow(69, carY2 + 4, 16, 'rgba(255, 220, 130, 0.12)');
+        // 双层电梯：同一井道上下两层，正下方跟随第一层同步升降。
+        const carY2 = carY + 12;
+        this.rect(45, carY2 - 1, 16, 11, '#2a3540');
+        this.rect(46, carY2, 14, 9, '#8b98a2');
+        this.rect(46, carY2, 14, 1, '#c9d6dc');
+        this.rect(46, carY2 + 8, 14, 1, '#3d4b53');
+        this.rect(47, carY2 + 2, 1, 6, '#4a5a63');
+        this.rect(58, carY2 + 2, 1, 6, '#4a5a63');
+        this.rect(49, carY2 + 3, 8, 3, '#1f2a30');
+        this.rect(50, carY2 + 4, 6, 1, '#c9a24d');
+        this.rect(54, carY2 - 2, 2, 2, '#c9d6dc');
+        this.rect(46, carY2 + 7, 14, 1, '#c9a24d');
+        this.glow(53, carY2 + 4, 16, 'rgba(255, 220, 130, 0.12)');
+        // 两层之间的连接梁，读起来像一座双层轿厢。
+        this.rect(52, carY + 9, 2, 3, '#c9a24d');
         if (c >= 0.55 && c < 0.85) {
           const ore = IM.currentLayer(this.state).ore;
-          this.rect(64, carY2 + 1, 4, 2, ore);
-          this.rect(69, carY2, 3, 3, ore);
-          this.rect(72, carY2 + 1, 2, 2, ore);
+          this.rect(48, carY2 + 1, 4, 2, ore);
+          this.rect(53, carY2, 3, 3, ore);
+          this.rect(56, carY2 + 1, 2, 2, ore);
         }
       }
     }
