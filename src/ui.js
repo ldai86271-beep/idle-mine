@@ -452,7 +452,7 @@
       this.el.drillProgress.textContent = unlocked ? '已解锁' : s.drill.ads + ' / ' + B.drill.unlockAds;
       this.el.drillDesc.textContent = unlocked
         ? '全产线 +' + Math.round(IM.drillBonusPercent(s)) + '% · Lv.' + s.drill.level + ' / ' + B.drill.maxLevel
-        : '满级 Lv.10，全产线 +100%；看 3 次广告永久解锁。';
+        : '看广告获得钻机：满级 Lv.10，全产线 +100%，看 3 次永久解锁。';
     }
 
     renderPickaxeCard() {
@@ -463,7 +463,7 @@
         : (s.pickaxe ? s.pickaxe.ads : 0) + ' / ' + B.pickaxe.unlockAds;
       this.el.pickaxeDesc.textContent = unlocked
         ? '全产线 +' + Math.round(B.pickaxe.bonus * 100) + '% · 永久生效'
-        : '全产线 +' + Math.round(B.pickaxe.bonus * 100) + '%；看 2 次广告永久解锁。';
+        : '看广告获得黄金镐：全产线 +' + Math.round(B.pickaxe.bonus * 100) + '%，看 2 次永久解锁。';
       this.el.pickaxeCard.classList.toggle('is-unlocked', unlocked);
     }
 
@@ -472,11 +472,11 @@
       const drillReady = IM.drillUnlocked(s);
       const pickaxeReady = s.pickaxe && s.pickaxe.unlocked;
       this.el.drillAdTop.textContent = drillReady
-        ? '钻机已解锁'
-        : '钻机 ' + s.drill.ads + '/' + B.drill.unlockAds;
+        ? '钻机已获得'
+        : '看广告获得钻机 ' + s.drill.ads + '/' + B.drill.unlockAds;
       this.el.pickaxeAdTop.textContent = pickaxeReady
-        ? '黄金镐已解锁'
-        : '黄金镐 ' + (s.pickaxe ? s.pickaxe.ads : 0) + '/' + B.pickaxe.unlockAds;
+        ? '黄金镐已获得'
+        : '看广告获得黄金镐 ' + (s.pickaxe ? s.pickaxe.ads : 0) + '/' + B.pickaxe.unlockAds;
       this.el.drillAdTop.classList.toggle('is-done', drillReady);
       this.el.pickaxeAdTop.classList.toggle('is-done', pickaxeReady);
       this.el.itemAds.hidden = drillReady && pickaxeReady;

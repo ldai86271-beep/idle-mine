@@ -428,8 +428,9 @@ h1, h2, h3, p { margin: 0; }
   background: rgba(95, 208, 197, 0.08);
   border: 1px solid rgba(95, 208, 197, 0.4);
   box-shadow: 1px 1px 0 #000;
-  font-size: 9.5px;
+  font-size: 10px;
   font-weight: 700;
+  white-space: nowrap;
 }
 
 .item-ad:active { transform: translate(1px, 1px); box-shadow: none; }
