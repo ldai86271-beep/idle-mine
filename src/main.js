@@ -222,7 +222,6 @@
       state.unlocked = 1;
       state.underground = 0;
       state.surface = 0;
-      state.boostRemaining = 0;
       state.runEarned = 0;
       state.core = 0;
       for (const stage of B.stages) {

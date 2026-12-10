@@ -22,6 +22,20 @@
     { depth: 880, price: 28.0, cost: 15000, ore: '#ffcf6e' }
   ];
 
+  const abyssLayers = [
+    { depth: 1040, price: 42, cost: 0, ore: '#7ff0d0' },
+    { depth: 1160, price: 64, cost: 24000, ore: '#78d8ff' },
+    { depth: 1280, price: 98, cost: 68000, ore: '#b49cff' },
+    { depth: 1400, price: 150, cost: 190000, ore: '#e5f4ff' }
+  ];
+
+  const starLayers = [
+    { depth: 1600, price: 240, cost: 0, ore: '#ffe28a' },
+    { depth: 1720, price: 370, cost: 280000, ore: '#ffc857' },
+    { depth: 1840, price: 560, cost: 760000, ore: '#fff1b8' },
+    { depth: 1960, price: 860, cost: 2200000, ore: '#9fe8ff' }
+  ];
+
   IM.BALANCE = {
     version: 3,
     startCoins: 60,
@@ -138,6 +152,54 @@
           metal: '#c09a7a',
           cable: '#8a6a55',
           tint: 'rgba(200, 70, 20, 0.09)'
+        }
+      },
+      {
+        id: 'abyss',
+        name: '深渊矿',
+        short: 'ABYSS',
+        layers: abyssLayers,
+        theme: {
+          sky0: '#060a14',
+          sky1: '#0a1020',
+          sky2: '#0d1830',
+          sky3: '#102a3d',
+          rock: '#171a28',
+          rockLine: '#262b40',
+          rockDark: '#0d0f19',
+          wood: '#3f3a55',
+          woodLight: '#6d628a',
+          woodDark: '#221f33',
+          beam: '#51476b',
+          rail: '#9fb6c8',
+          railDark: '#28313e',
+          metal: '#8ea9b8',
+          cable: '#6f8fa0',
+          tint: 'rgba(70, 210, 190, 0.08)'
+        }
+      },
+      {
+        id: 'star',
+        name: '星核矿',
+        short: 'STAR',
+        layers: starLayers,
+        theme: {
+          sky0: '#070b16',
+          sky1: '#0b1226',
+          sky2: '#111d38',
+          sky3: '#1b3050',
+          rock: '#1b1c24',
+          rockLine: '#303246',
+          rockDark: '#0e0f15',
+          wood: '#4b3d32',
+          woodLight: '#8a7054',
+          woodDark: '#2b211a',
+          beam: '#6a5139',
+          rail: '#d8d2b8',
+          railDark: '#3d3528',
+          metal: '#c8bf9e',
+          cable: '#8f8468',
+          tint: 'rgba(242, 193, 78, 0.08)'
         }
       }
     ],

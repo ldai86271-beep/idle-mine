@@ -278,9 +278,9 @@
     cartX() {
       const c = this.cycle;
       if (c < 0.4 || c >= 0.8) return 230;
-      if (c < 0.55) return Math.round(230 - ((c - 0.4) / 0.15) * 154);
-      if (c < 0.65) return 76;
-      return Math.round(76 + ((c - 0.65) / 0.15) * 154);
+      if (c < 0.55) return Math.round(230 - ((c - 0.4) / 0.15) * 142);
+      if (c < 0.65) return 88;
+      return Math.round(88 + ((c - 0.65) / 0.15) * 142);
     }
 
     draw() {
@@ -610,8 +610,7 @@
       this.rect(x, y + 2, 4, 1, '#8a5a12');
     }
 
-    drawCart(sy, oreColor) {
-      const x = this.cartX();
+    drawCartAt(x, sy, oreColor) {
       this.rect(x - 1, sy + 1, 24, 2, 'rgba(0, 0, 0, 0.5)');
       this.rect(x, sy - 7, 22, 10, '#4f626b');
       this.rect(x, sy - 7, 22, 1, '#8a9da6');
@@ -633,21 +632,15 @@
       this.rect(x + 16, sy + 3, 2, 2, '#c9d6dc');
       this.rect(x + 2, sy - 6, 2, 2, '#c9a24d');
       this.rect(x + 20, sy - 6, 1, 4, '#c9a24d');
+    }
 
+    drawCart(sy, oreColor) {
+      const x = this.cartX();
+      this.drawCartAt(x, sy, oreColor);
+      // 编组后第二辆在后方，和头车同款，停在电梯外侧，不再插进电梯。
       if (this.state.cartGroup && this.state.cartGroup.unlocked) {
-        const x2 = x - 26;
-        this.rect(x2 - 1, sy + 1, 20, 2, 'rgba(0, 0, 0, 0.5)');
-        this.rect(x2, sy - 5, 18, 8, '#3f515a');
-        this.rect(x2, sy - 5, 18, 1, '#7b9099');
-        if (this.cycle < 0.62) {
-          this.rect(x2 + 2, sy - 8, 5, 3, oreColor);
-          this.rect(x2 + 8, sy - 9, 4, 4, oreColor);
-          this.rect(x2 + 13, sy - 7, 3, 2, oreColor);
-        }
-        this.pixelCircle(x2 + 4, sy + 4, 2, '#1c262b');
-        this.pixelCircle(x2 + 14, sy + 4, 2, '#1c262b');
-        this.pixelCircle(x2 + 4, sy + 4, 1, '#6f828b');
-        this.pixelCircle(x2 + 14, sy + 4, 1, '#6f828b');
+        this.drawCartAt(x + 26, sy, oreColor);
+        this.rect(x + 22, sy - 3, 4, 1, '#c9a24d');
       }
     }
 
@@ -974,15 +967,27 @@
       }
 
       if (this.state.doubleElevator && this.state.doubleElevator.unlocked) {
-        const carY2 = topY + (bottomY - topY) * (1 - p);
+        // 双层电梯并排同步升降，不再一上一下错位。
+        const carY2 = carY;
         this.line(70, cableTop, 70, carY2, this.theme.cable, 1);
-        this.rect(64, carY2 - 1, 13, 9, '#2a3540');
-        this.rect(65, carY2, 11, 7, '#7d8c96');
-        this.rect(65, carY2, 11, 1, '#c9d6dc');
-        this.rect(66, carY2 + 2, 1, 4, '#4a5a63');
-        this.rect(74, carY2 + 2, 1, 4, '#4a5a63');
-        this.rect(67, carY2 + 3, 7, 2, '#1f2a30');
-        this.rect(65, carY2 + 6, 11, 1, '#c9a24d');
+        this.line(69, cableTop, 69, carY2, '#4a5a63', 1);
+        this.rect(61, carY2 - 1, 16, 11, '#2a3540');
+        this.rect(62, carY2, 14, 9, '#8b98a2');
+        this.rect(62, carY2, 14, 1, '#c9d6dc');
+        this.rect(62, carY2 + 8, 14, 1, '#3d4b53');
+        this.rect(63, carY2 + 2, 1, 6, '#4a5a63');
+        this.rect(74, carY2 + 2, 1, 6, '#4a5a63');
+        this.rect(65, carY2 + 3, 8, 3, '#1f2a30');
+        this.rect(66, carY2 + 4, 6, 1, '#c9a24d');
+        this.rect(70, carY2 - 2, 2, 2, '#c9d6dc');
+        this.rect(62, carY2 + 7, 14, 1, '#c9a24d');
+        this.glow(69, carY2 + 4, 16, 'rgba(255, 220, 130, 0.12)');
+        if (c >= 0.55 && c < 0.85) {
+          const ore = IM.currentLayer(this.state).ore;
+          this.rect(64, carY2 + 1, 4, 2, ore);
+          this.rect(69, carY2, 3, 3, ore);
+          this.rect(72, carY2 + 1, 2, 2, ore);
+        }
       }
     }
 
